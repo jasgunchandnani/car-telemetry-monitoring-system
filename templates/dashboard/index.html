@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Car Telemetry Monitoring Dashboard</title>
+    <script src="https://unpkg.com/htmx.org@1.9.2"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            padding: 40px;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background-color: #1f2937;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        tr:hover {
+            background-color: #f9fafb;
+        }
+
+        .badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .critical {
+            background-color: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .normal {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .refresh-btn {
+            display: block;
+            margin: 0 auto 20px auto;
+            padding: 8px 15px;
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .refresh-btn:hover {
+            background-color: #1d4ed8;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <h2>🚗 Car Telemetry Monitoring Dashboard</h2>
+
+    <button class="refresh-btn"
+            hx-get="/"
+            hx-target="body"
+            hx-swap="outerHTML">
+        🔄 Refresh Now
+    </button>
+
+    <table>
+        <tr>
+            <th>VIN</th>
+            <th>Firmware Version</th>
+            <th>Update Status</th>
+        </tr>
+
+        {% for car in cars %}
+        <tr hx-get="/api/updates/{{ car.vin }}/"
+            hx-trigger="every 5s"
+            hx-swap="outerHTML">
+
+            <td>{{ car.vin }}</td>
+            <td>{{ car.firmware_version }}</td>
+            <td>
+                {% if car.updatestatus.update_type == "critical" %}
+                    <span class="badge critical">🔴 Critical</span>
+                {% else %}
+                    <span class="badge normal">🟢 Normal</span>
+                {% endif %}
+            </td>
+
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+</body>
+</html>
